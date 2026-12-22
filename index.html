@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Курица из космоса — звуковая панель</title>
+<style>
+  :root {
+    --bg: #040806;
+    --card: rgba(11, 18, 15, 0.90);
+    --card-border: #1e3a29;
+    --accent-1: #ff5522;
+    --accent-2: #39ff14;
+    --accent-cyan: #4ade80;
+    --text: #e2f5ea;
+    --muted: #86a895;
+    --btn-bg: #13221a;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(57, 255, 20, 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 82% 18%, rgba(255, 42, 0, 0.14) 0%, transparent 44%),
+      radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.12) 0%, transparent 50%),
+      repeating-linear-gradient(60deg, rgba(57, 255, 20, 0.03) 0px, rgba(57, 255, 20, 0.03) 1px, transparent 1px, transparent 28px),
+      repeating-linear-gradient(-60deg, rgba(255, 50, 20, 0.025) 0px, rgba(255, 50, 20, 0.025) 1px, transparent 1px, transparent 28px);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px 14px 28px;
+    line-height: 1.38;
+    position: relative;
+    overflow-x: hidden;
+  }
+  /* Alien vs Predator Biomechanical & Thermal HUD Backdrop */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.78) 100%),
+      linear-gradient(to bottom, rgba(57, 255, 20, 0.035) 50%, rgba(0, 0, 0, 0.25) 50%);
+    background-size: 100% 100%, 100% 4px;
+    z-index: 0;
+  }
+  .avp-bg-decor {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.22;
+  }
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1040px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  header {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4px 0 2px;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(57, 255, 20, 0.12);
+    border: 1px solid rgba(57, 255, 20, 0.45);
+    color: #86efac;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+  }
+  h1 {
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    background: linear-gradient(90deg, #86efac, #ffffff, #fca5a5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 2px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(57, 255, 20, 0.03);
+    backdrop-filter: blur(4px);
+  }
+  .card h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #d1fae5;
+  }
+  .hint {
+    font-size: 0.79rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  /* Main Play Pads */
+  .pads-grid {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .pad-btn {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 16px 14px;
+    cursor: pointer;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .pad-btn:active, .pad-btn.active {
+    transform: scale(0.97);
+    filter: brightness(1.18);
+  }
+  .pad-pok {
+    background: linear-gradient(135deg, #991b1b 0%, #ea580c 100%);
+    box-shadow: 0 6px 18px rgba(234, 88, 12, 0.32);
+  }
+  .pad-pga {
+    background: linear-gradient(135deg, #065f46 0%, #16a34a 100%);
+    box-shadow: 0 6px 18px rgba(22, 163, 74, 0.32);
+  }
+  .pad-title {
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+  .pad-desc {
+    font-size: 0.82rem;
+    opacity: 0.92;
+  }
+  .pad-key {
+    margin-top: 2px;
+    font-size: 0.73rem;
+    background: rgba(0, 0, 0, 0.38);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: monospace;
+  }
+  /* Sliders & Controls */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: rgba(5, 10, 8, 0.62);
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(57, 255, 20, 0.1);
+  }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+  }
+  .control-label {
+    color: #cbd5e1;
+    font-weight: 500;
+  }
+  .control-val {
+    color: var(--accent-cyan);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-cyan);
+    cursor: pointer;
+    height: 5px;
+    background: #1b2e24;
+    border-radius: 4px;
+  }
+  select {
+    width: 100%;
+    background: #0f1d16;
+    color: var(--text);
+    border: 1px solid #2b4c3b;
+    border-radius: 7px;
+    padding: 5px 7px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  /* Record & File Buttons */
+  .rec-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .btn {
+    background: var(--btn-bg);
+    color: var(--text);
+    border: 1px solid #2b4c3b;
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background 0.15s, border-color 0.15s;
+    flex: 1;
+  }
+  .btn:hover {
+    background: #1c3327;
+    border-color: #4ade80;
+  }
+  .btn.recording {
+    background: #dc2626;
+    border-color: #ef4444;
+    color: #fff;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+  .status-text {
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Sample settings layout: half-width top, full-width bottom */
+  .sample-settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .full-width {
+    grid-column: 1 / -1;
+  }
+  /* Sequencer / Auto Mode */
+  .seq-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .auto-toggle {
+    background: #13221a;
+    border: 1px solid #2b4c3b;
+    color: #cbd5e1;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .auto-toggle.on {
+    background: #22c55e;
+    border-color: #4ade80;
+    color: #03150a;
+    box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+  }
+  .seq-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .seq-controls .btn {
+    flex: 0 1 auto;
+    padding: 5px 9px;
+    font-size: 0.8rem;
+  }
+  .seq-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+    gap: 7px;
+    background: rgba(5, 10, 8, 0.65);
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #1e3a29;
+    min-height: 64px;
+  }
+  .step-tile {
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    user-select: none;
+    border: 2px solid transparent;
+    transition: transform 0.08s, box-shadow 0.08s, border-color 0.08s;
+  }
+  .step-tile[data-val="1"] {
+    background: rgba(234, 88, 12, 0.24);
+    color: #fdba74;
+    border-color: rgba(234, 88, 12, 0.55);
+  }
+  .step-tile[data-val="2"] {
+    background: rgba(34, 197, 94, 0.22);
+    color: #86efac;
+    border-color: rgba(34, 197, 94, 0.55);
+  }
+  .step-tile[data-val="0"] {
+    background: rgba(19, 34, 26, 0.65);
+    color: #64748b;
+    border-color: #264233;
+  }
+  .step-tile.playing {
+    transform: scale(1.1);
+    border-color: #39ff14 !important;
+    box-shadow: 0 0 14px rgba(57, 255, 20, 0.75);
+    z-index: 2;
+  }
+  .step-tile.drag-over {
+    border-style: dashed;
+    border-color: #fff;
+  }
+  .footer-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.79rem;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+  @media (max-width: 780px) {
+    .container {
+      grid-template-columns: 1fr;
+    }
+    .pads-grid, .grid-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Subtle Alien vs Predator Geometric HUD Background SVG -->
+<svg class="avp-bg-decor" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="acidGlow" cx="25%" cy="30%" r="45%">
+      <stop offset="0%" stop-color="#39ff14" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#39ff14" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="thermalGlow" cx="78%" cy="65%" r="45%">
+      <stop offset="0%" stop-color="#ff3b1d" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#ff3b1d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#acidGlow)"/>
+  <rect width="1200" height="900" fill="url(#thermalGlow)"/>
+  <!-- Predator Tri-Laser Sighting Motif -->
+  <g stroke="#ff4522" stroke-width="1.5" fill="none" opacity="0.55">
+    <polygon points="960,150 1030,270 890,270"/>
+    <circle cx="960" cy="150" r="6" fill="#ff4522"/>
+    <circle cx="1030" cy="270" r="6" fill="#ff4522"/>
+    <circle cx="890" cy="270" r="6" fill="#ff4522"/>
+    <circle cx="960" cy="230" r="95" stroke-dasharray="6 8"/>
+  </g>
+  <!-- Xenomorph Biomechanical Ribs / Hive Rings -->
+  <g stroke="#39ff14" stroke-width="1.4" fill="none" opacity="0.45">
+    <circle cx="220" cy="640" r="160" stroke-dasharray="12 6"/>
+    <circle cx="220" cy="640" r="115"/>
+    <path d="M90,540 Q220,460 350,540 M80,610 Q220,530 360,610 M90,680 Q220,600 350,680"/>
+  </g>
+</svg>
+
+<div class="container">
+  <header>
+    <div class="badge">🚀 Космический курятник 🐔</div>
+    <h1>Галактика кудахтанья</h1>
+    <p class="subtitle">Запиши звук с микрофона или загрузи аудиофайл — и играй кнопками</p>
+  </header>
+
+  <!-- Main Pads -->
+  <div class="pads-grid">
+    <button id="btnPok" class="pad-btn pad-pok" type="button">
+      <span class="pad-title">🐔✨ POK</span>
+      <span class="pad-desc">воспроизвести короткий звук</span>
+      <span class="pad-key">Клавиша: ← (Стрелка влево)</span>
+    </button>
+    <button id="btnPga" class="pad-btn pad-pga" type="button">
+      <span class="pad-title">🐣🌙 PGAAA</span>
+      <span class="pad-desc">воспроизвести протяжный звук</span>
+      <span class="pad-key">Клавиша: → (Стрелка вправо)</span>
+    </button>
+  </div>
+
+  <!-- FM Modulator (Volca FM / Drum style - High Gain & True Audio-Rate FM) -->
+  <section class="card">
+    <h2>🚀 FM-модулятор (Volca FM / Drum)</h2>
+    <p class="hint">Мощный FM-синтез и кольцевая модуляция: выберите алгоритм, глубину, частоту и спад модуляции.</p>
+    <div class="grid-2">
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Алгоритм FM</span>
+          <span class="control-val" id="valFmAlgo">1 (Heavy FM)</span>
+        </div>
+        <select id="fmAlgo">
+          <option value="0">1: Heavy Mod → Car (Жёсткий FM)</option>
+          <option value="1">2: Dual Cross-FM (Металл / Робот)</option>
+          <option value="2">3: Deep Ring Mod (Чужой / Скрежет)</option>
+          <option value="3">4: Volca Drum Fold + FM (Ударный)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Modulator Depth (Глубина)</span>
+          <span class="control-val" id="valFmDepth">0%</span>
+        </div>
+        <input type="range" id="fmDepth" min="0" max="100" step="1" value="0">
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Modulator Ratio / Pitch</span>
+          <span class="control-val" id="valFmFreq">350 Гц</span>
+        </div>
+        <input type="range" id="fmFreq" min="30" max="1800" step="1" value="350">
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Modulator Decay (Спад FM)</span>
+          <span class="control-val" id="valFmModDecay">0.28 с</span>
+        </div>
+        <input type="range" id="fmModDecay" min="0.02" max="1.8" step="0.01" value="0.28">
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Carrier Attack</span>
+          <span class="control-val" id="valFmAttack">0.01 с</span>
+        </div>
+        <input type="range" id="fmAttack" min="0.005" max="0.8" step="0.005" value="0.01">
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Carrier Release</span>
+          <span class="control-val" id="valFmRelease">0.25 с</span>
+        </div>
+        <input type="range" id="fmRelease" min="0.02" max="1.5" step="0.01" value="0.25">
+      </div>
+    </div>
+  </section>
+
+  <!-- Automatic Sequencer -->
+  <section class="card">
+    <h2>🐔 Автоматический режим кудахтанья</h2>
+    <div class="seq-top-bar">
+      <button type="button" id="autoToggleBtn" class="auto-toggle">Авто-режим: OFF</button>
+      <div class="control-group" style="flex: 1; min-width: 160px;">
+        <div class="control-header">
+          <span class="control-label">Скорость ритма</span>
+          <span class="control-val" id="valTempo">1.00x</span>
+        </div>
+        <input type="range" id="tempoSlider" min="0.3" max="3.0" step="0.05" value="1">
+      </div>
+    </div>
+
+    <div class="seq-controls">
+      <button type="button" class="btn" id="addStep1">+ 1</button>
+      <button type="button" class="btn" id="addStep2">+ 2</button>
+      <button type="button" class="btn" id="addStep0">+ Пауза</button>
+      <button type="button" class="btn" id="delStep">⌫</button>
+      <button type="button" class="btn" id="resetSeq">↺ Сброс</button>
+    </div>
+
+    <div class="seq-grid" id="seqGrid"></div>
+    <p class="hint" style="margin-top: 8px; margin-bottom: 0;">
+      Перетаскивайте плитки <strong>1</strong> (POK), <strong>2</strong> (PGAAA), <strong>·</strong> (пауза) для смены порядка или кликайте по ним (1 → 2 → ·).
+    </p>
+  </section>
+
+  <!-- Record / File Upload -->
+  <section class="card">
+    <h2>Запись «POK»</h2>
+    <div class="rec-row">
+      <button type="button" class="btn" id="recPokBtn">🎙 Записать</button>
+      <button type="button" class="btn" id="filePokBtn">📁 Файл</button>
+      <input type="file" id="filePokInput" accept="audio/*" hidden>
+    </div>
+    <div class="status-text" id="statusPok">Звук по умолчанию (синтез)</div>
+  </section>
+
+  <section class="card">
+    <h2>Запись «PGAAA»</h2>
+    <div class="rec-row">
+      <button type="button" class="btn" id="recPgaBtn">🎙 Записать</button>
+      <button type="button" class="btn" id="filePgaBtn">📁 Файл</button>
+      <input type="file" id="filePgaInput" accept="audio/*" hidden>
+    </div>
+    <div class="status-text" id="statusPga">Звук по умолчанию (синтез)</div>
+  </section>
+
+  <!-- Individual Sample Settings -->
+  <section class="card">
+    <h2>Настройки «POK»</h2>
+    <div class="sample-settings-grid">
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Скорость/высота</span>
+          <span class="control-val" id="valPokPitch">1.00</span>
+        </div>
+        <input type="range" id="pokPitch" min="0.4" max="2.5" step="0.01" value="1">
+      </div>
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Громкость</span>
+          <span class="control-val" id="valPokVol">85%</span>
+        </div>
+        <input type="range" id="pokVol" min="0" max="100" step="1" value="85">
+      </div>
+      <div class="control-group full-width">
+        <div class="control-header">
+          <span class="control-label">Начало записи</span>
+          <span class="control-val" id="valPokStart">0%</span>
+        </div>
+        <input type="range" id="pokStart" min="0" max="90" step="1" value="0">
+      </div>
+      <div class="control-group full-width">
+        <div class="control-header">
+          <span class="control-label">Длина фрагмента</span>
+          <span class="control-val" id="valPokLen">100%</span>
+        </div>
+        <input type="range" id="pokLen" min="5" max="100" step="1" value="100">
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Настройки «PGAAA»</h2>
+    <div class="sample-settings-grid">
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Скорость/высота</span>
+          <span class="control-val" id="valPgaPitch">1.00</span>
+        </div>
+        <input type="range" id="pgaPitch" min="0.4" max="2.5" step="0.01" value="1">
+      </div>
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Громкость</span>
+          <span class="control-val" id="valPgaVol">85%</span>
+        </div>
+        <input type="range" id="pgaVol" min="0" max="100" step="1" value="85">
+      </div>
+      <div class="control-group full-width">
+        <div class="control-header">
+          <span class="control-label">Начало записи</span>
+          <span class="control-val" id="valPgaStart">0%</span>
+        </div>
+        <input type="range" id="pgaStart" min="0" max="90" step="1" value="0">
+      </div>
+      <div class="control-group full-width">
+        <div class="control-header">
+          <span class="control-label">Длина фрагмента</span>
+          <span class="control-val" id="valPgaLen">100%</span>
+        </div>
+        <input type="range" id="pgaLen" min="5" max="100" step="1" value="100">
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & Master Effects -->
+  <section class="card full-width">
+    <h2>Фильтр и общие эффекты</h2>
+    <div class="grid-2">
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Cutoff — частота среза</span>
+          <span class="control-val" id="valCutoff">8000 Гц</span>
+        </div>
+        <input type="range" id="cutoffSlider" min="120" max="16000" step="10" value="8000">
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Resonance</span>
+          <span class="control-val" id="valRes">1.0</span>
+        </div>
+        <input type="range" id="resSlider" min="0.5" max="18" step="0.1" value="1.0">
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Общая громкость</span>
+          <span class="control-val" id="valMaster">30%</span>
+        </div>
+        <input type="range" id="masterSlider" min="0" max="100" step="1" value="30">
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Эхо</span>
+          <span class="control-val" id="valEcho">8%</span>
+        </div>
+        <input type="range" id="echoSlider" min="0" max="80" step="1" value="8">
+      </div>
+
+      <div class="control-group full-width">
+        <div class="control-header">
+          <span class="control-label">Реверберация</span>
+          <span class="control-val" id="valReverb">8%</span>
+        </div>
+        <input type="range" id="reverbSlider" min="0" max="90" step="1" value="8">
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-bar">
+    <span>Для записи с микрофона нажмите «Записать», произнесите звук и нажмите «Стоп». Чтобы использовать готовый файл, нажмите «Файл».</span>
+    <button type="button" class="btn" id="resetAllBtn" style="flex: 0 0 auto;">Сбросить всё</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  let audioCtx = null;
+  let masterGain = null;
+  let filterNode = null;
+  let delayNode = null;
+  let delayFeedback = null;
+  let delayWet = null;
+  let convolverNode = null;
+  let reverbWet = null;
+
+  const buffers = {
+    pok: null,
+    pga: null
+  };
+
+  let sequence = [1, 1, 2, 0, 1, 2, 1, 0];
+  let isAutoPlaying = false;
+  let currentStep = 0;
+  let stepTimeout = null;
+  let dragSrcIndex = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+
+      filterNode = audioCtx.createBiquadFilter();
+      filterNode.type = 'lowpass';
+      filterNode.frequency.value = parseFloat(document.getElementById('cutoffSlider').value);
+      filterNode.Q.value = parseFloat(document.getElementById('resSlider').value);
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = parseFloat(document.getElementById('masterSlider').value) / 100;
+
+      // Echo
+      delayNode = audioCtx.createDelay(2.0);
+      delayNode.delayTime.value = 0.26;
+      delayFeedback = audioCtx.createGain();
+      delayFeedback.gain.value = 0.35;
+      delayWet = audioCtx.createGain();
+      delayWet.gain.value = parseFloat(document.getElementById('echoSlider').value) / 100;
+
+      delayNode.connect(delayFeedback);
+      delayFeedback.connect(delayNode);
+      delayNode.connect(delayWet);
+      delayWet.connect(masterGain);
+
+      // Reverb
+      convolverNode = audioCtx.createConvolver();
+      convolverNode.buffer = createImpulseResponse(1.8, 2.5);
+      reverbWet = audioCtx.createGain();
+      reverbWet.gain.value = parseFloat(document.getElementById('reverbSlider').value) / 100;
+
+      convolverNode.connect(reverbWet);
+      reverbWet.connect(masterGain);
+
+      // Routing
+      filterNode.connect(masterGain);
+      filterNode.connect(delayNode);
+      filterNode.connect(convolverNode);
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function createImpulseResponse(duration, decay) {
+    const rate = audioCtx.sampleRate;
+    const length = Math.floor(rate * duration);
+    const impulse = audioCtx.createBuffer(2, length, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      for (let i = 0; i < length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+      }
+    }
+    return impulse;
+  }
+
+  function generateDefaultBuffer(type) {
+    ensureAudio();
+    const rate = audioCtx.sampleRate;
+    const duration = type === 'pok' ? 0.24 : 0.78;
+    const length = Math.floor(rate * duration);
+    const buf = audioCtx.createBuffer(1, length, rate);
+    const data = buf.getChannelData(0);
+
+    for (let i = 0; i < length; i++) {
+      const t = i / rate;
+      const norm = i / length;
+      if (type === 'pok') {
+        const pitchEnv = 340 + 260 * Math.exp(-t * 28) - 120 * norm;
+        const ampEnv = Math.sin(Math.min(1, t / 0.015) * Math.PI * 0.5) * Math.exp(-t * 14);
+        const carrier = Math.sin(2 * Math.PI * pitchEnv * t);
+        const formant = 0.45 * Math.sin(2 * Math.PI * (pitchEnv * 2.4) * t);
+        data[i] = (carrier + formant) * ampEnv * 0.75;
+      } else {
+        const vibrato = Math.sin(2 * Math.PI * 14 * t) * 28 * Math.min(1, t * 5);
+        const baseFreq = 290 - 75 * norm + vibrato;
+        const attack = Math.min(1, t / 0.05);
+        const release = norm > 0.75 ? (1 - norm) / 0.25 : 1;
+        const ampEnv = attack * release;
+        const osc1 = Math.sin(2 * Math.PI * baseFreq * t);
+        const osc2 = 0.5 * Math.sin(2 * Math.PI * (baseFreq * 1.98) * t);
+        const osc3 = 0.25 * Math.sin(2 * Math.PI * (baseFreq * 3.05) * t);
+        data[i] = (osc1 + osc2 + osc3) * ampEnv * 0.6;
+      }
+    }
+    return buf;
+  }
+
+  // Wavefolder curve for Volca Drum style harmonic crunch
+  function makeWavefolderCurve(amount) {
+    const n = 2048;
+    const curve = new Float32Array(n);
+    const drive = 1 + amount * 8;
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      curve[i] = Math.sin(x * drive * Math.PI * 0.65);
+    }
+    return curve;
+  }
+
+  // High-power Volca FM / Drum style Modulator (True Phase-Modulated Delay + Ring Mod + FM Carrier)
+  function triggerSound(type) {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+
+    if (!buffers[type]) {
+      buffers[type] = generateDefaultBuffer(type);
+    }
+
+    const isPok = type === 'pok';
+    const pitch = parseFloat(document.getElementById(isPok ? 'pokPitch' : 'pgaPitch').value);
+    const vol = parseFloat(document.getElementById(isPok ? 'pokVol' : 'pgaVol').value) / 100;
+    const startPct = parseFloat(document.getElementById(isPok ? 'pokStart' : 'pgaStart').value) / 100;
+    const lenPct = parseFloat(document.getElementById(isPok ? 'pokLen' : 'pgaLen').value) / 100;
+
+    // Independent FM Parameters
+    const fmAlgo = parseInt(document.getElementById('fmAlgo').value, 10);
+    const fmDepth = parseFloat(document.getElementById('fmDepth').value) / 100;
+    const fmFreq = parseFloat(document.getElementById('fmFreq').value);
+    const fmModDecay = parseFloat(document.getElementById('fmModDecay').value);
+    const fmAttack = parseFloat(document.getElementById('fmAttack').value);
+    const fmRelease = parseFloat(document.getElementById('fmRelease').value);
+
+    const rawBuf = buffers[type];
+    const startOffset = rawBuf.duration * startPct;
+    const availDuration = Math.max(0.02, rawBuf.duration - startOffset);
+    const playDuration = Math.max(0.02, availDuration * lenPct) / pitch;
+
+    // Carrier Envelope
+    const envGain = audioCtx.createGain();
+    const peakGain = Math.max(0.0001, vol);
+    const effectiveEnd = now + playDuration + fmRelease;
+
+    envGain.gain.setValueAtTime(0.0001, now);
+    envGain.gain.linearRampToValueAtTime(peakGain, now + Math.min(fmAttack, playDuration * 0.85));
+    envGain.gain.setValueAtTime(peakGain, now + playDuration);
+    envGain.gain.exponentialRampToValueAtTime(0.0001, effectiveEnd);
+
+    // Sample Source
+    const src = audioCtx.createBufferSource();
+    src.buffer = rawBuf;
+    src.playbackRate.setValueAtTime(pitch, now);
+
+    if (fmDepth > 0.001) {
+      // TRUE AUDIO-RATE PHASE/FREQUENCY MODULATION via short modulated DelayNode!
+      // Modulating delayTime at audio rate (fmFreq) bends the instantaneous frequency of ANY sample dramatically!
+      const pmDelay = audioCtx.createDelay(0.1);
+      pmDelay.delayTime.setValueAtTime(0.012, now);
+
+      const modOsc1 = audioCtx.createOscillator();
+      const modDepthGain = audioCtx.createGain();
+
+      // Calculate strong phase modulation swing in seconds (scaled by fmDepth & inverse frequency for huge FM index)
+      const maxDelaySwing = Math.min(0.010, (fmDepth * 4.5) / Math.max(60, fmFreq));
+      modDepthGain.gain.setValueAtTime(maxDelaySwing, now);
+      modDepthGain.gain.exponentialRampToValueAtTime(0.00001, now + fmModDecay);
+
+      // Strong detune boost on top of phase modulation
+      const detuneModGain = audioCtx.createGain();
+      detuneModGain.gain.setValueAtTime(fmDepth * 3600, now);
+      detuneModGain.gain.exponentialRampToValueAtTime(0.1, now + fmModDecay);
+
+      modOsc1.connect(modDepthGain);
+      modDepthGain.connect(pmDelay.delayTime);
+
+      modOsc1.connect(detuneModGain);
+      detuneModGain.connect(src.detune);
+
+      // Parallel FM Carrier Oscillator modulated by Modulator 1 (gives unmistakable Volca FM metallic bite)
+      const fmCarrier = audioCtx.createOscillator();
+      const fmCarrierModGain = audioCtx.createGain();
+      const fmCarrierOutGain = audioCtx.createGain();
+
+      const baseCarrierFreq = (isPok ? 260 : 210) * pitch;
+      fmCarrier.frequency.setValueAtTime(baseCarrierFreq, now);
+      fmCarrierModGain.gain.setValueAtTime(fmDepth * fmFreq * 3.2, now);
+      fmCarrierModGain.gain.exponentialRampToValueAtTime(0.1, now + fmModDecay);
+
+      fmCarrierOutGain.gain.setValueAtTime(fmDepth * 0.42, now);
+      fmCarrierOutGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(fmModDecay, playDuration));
+
+      modOsc1.connect(fmCarrierModGain);
+      fmCarrierModGain.connect(fmCarrier.frequency);
+      fmCarrier.connect(fmCarrierOutGain);
+      fmCarrierOutGain.connect(envGain);
+
+      if (fmAlgo === 0) {
+        // Algo 1: Heavy Mod -> Car (Sine/Triangle FM)
+        modOsc1.type = 'sine';
+        modOsc1.frequency.setValueAtTime(fmFreq, now);
+        fmCarrier.type = 'triangle';
+
+        src.connect(pmDelay);
+        pmDelay.connect(envGain);
+      } else if (fmAlgo === 1) {
+        // Algo 2: Dual Cross-FM (2 Modulators for extreme metallic/robotic harmonics)
+        modOsc1.type = 'triangle';
+        modOsc1.frequency.setValueAtTime(fmFreq, now);
+        fmCarrier.type = 'sine';
+
+        const modOsc2 = audioCtx.createOscillator();
+        const mod2Gain = audioCtx.createGain();
+        modOsc2.type = 'sawtooth';
+        modOsc2.frequency.setValueAtTime(fmFreq * 1.414, now);
+        mod2Gain.gain.setValueAtTime(fmDepth * fmFreq * 2.5, now);
+        mod2Gain.gain.exponentialRampToValueAtTime(0.1, now + fmModDecay * 0.8);
+
+        modOsc2.connect(mod2Gain);
+        mod2Gain.connect(modOsc1.frequency);
+
+        src.connect(pmDelay);
+        pmDelay.connect(envGain);
+
+        modOsc2.start(now);
+        modOsc2.stop(effectiveEnd + 0.05);
+      } else if (fmAlgo === 2) {
+        // Algo 3: Deep Ring Modulator + Phase FM (Alien Screech)
+        modOsc1.type = 'sine';
+        modOsc1.frequency.setValueAtTime(fmFreq, now);
+        fmCarrier.type = 'sawtooth';
+
+        src.connect(pmDelay);
+
+        // True Ring Modulation multiplier
+        const ringNode = audioCtx.createGain();
+        ringNode.gain.setValueAtTime(1.0 - fmDepth * 0.85, now);
+        const ringDepth = audioCtx.createGain();
+        ringDepth.gain.setValueAtTime(fmDepth * 1.4, now);
+        ringDepth.gain.exponentialRampToValueAtTime(0.01, now + fmModDecay);
+
+        modOsc1.connect(ringDepth);
+        ringDepth.connect(ringNode.gain);
+
+        pmDelay.connect(ringNode);
+        ringNode.connect(envGain);
+      } else if (fmAlgo === 3) {
+        // Algo 4: Volca Drum Percussive Pitch Sweep + Wavefolder + FM
+        modOsc1.type = 'sawtooth';
+        modOsc1.frequency.setValueAtTime(fmFreq * 1.8, now);
+        modOsc1.frequency.exponentialRampToValueAtTime(Math.max(25, fmFreq * 0.2), now + fmModDecay);
+        fmCarrier.type = 'square';
+
+        const folder = audioCtx.createWaveShaper();
+        folder.curve = makeWavefolderCurve(fmDepth);
+        folder.oversample = '2x';
+
+        src.connect(pmDelay);
+        pmDelay.connect(folder);
+        folder.connect(envGain);
+      }
+
+      modOsc1.start(now);
+      modOsc1.stop(effectiveEnd + 0.05);
+      fmCarrier.start(now);
+      fmCarrier.stop(effectiveEnd + 0.05);
+    } else {
+      src.connect(envGain);
+    }
+
+    envGain.connect(filterNode);
+    src.start(now, startOffset, availDuration * lenPct);
+    src.stop(effectiveEnd + 0.02);
+
+    // Visual pad flash
+    const btn = document.getElementById(isPok ? 'btnPok' : 'btnPga');
+    btn.classList.add('active');
+    setTimeout(() => btn.classList.remove('active'), 130);
+  }
+
+  // Bind Pads & Keyboard
+  document.getElementById('btnPok').addEventListener('click', () => triggerSound('pok'));
+  document.getElementById('btnPga').addEventListener('click', () => triggerSound('pga'));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    if (e.code === 'ArrowLeft') {
+      e.preventDefault();
+      triggerSound('pok');
+    } else if (e.code === 'ArrowRight') {
+      e.preventDefault();
+      triggerSound('pga');
+    }
+  });
+
+  // Independent Slider Listeners (no localStorage writes -> zero lag!)
+  function bindRange(id, valId, formatter, onChange) {
+    const el = document.getElementById(id);
+    const valEl = document.getElementById(valId);
+    const update = () => {
+      const v = parseFloat(el.value);
+      valEl.textContent = formatter(v);
+      if (onChange) onChange(v);
+    };
+    el.addEventListener('input', update);
+    update();
+  }
+
+  const algoNames = ['1 (Heavy FM)', '2 (Cross-FM)', '3 (Ring Mod)', '4 (Drum Fold)'];
+  document.getElementById('fmAlgo').addEventListener('change', (e) => {
+    document.getElementById('valFmAlgo').textContent = algoNames[parseInt(e.target.value, 10)];
+  });
+
+  bindRange('fmDepth', 'valFmDepth', v => `${Math.round(v)}%`);
+  bindRange('fmFreq', 'valFmFreq', v => `${Math.round(v)} Гц`);
+  bindRange('fmModDecay', 'valFmModDecay', v => `${v.toFixed(2)} с`);
+  bindRange('fmAttack', 'valFmAttack', v => `${v.toFixed(2)} с`);
+  bindRange('fmRelease', 'valFmRelease', v => `${v.toFixed(2)} с`);
+
+  bindRange('pokPitch', 'valPokPitch', v => v.toFixed(2));
+  bindRange('pokVol', 'valPokVol', v => `${Math.round(v)}%`);
+  bindRange('pokStart', 'valPokStart', v => `${Math.round(v)}%`);
+  bindRange('pokLen', 'valPokLen', v => `${Math.round(v)}%`);
+
+  bindRange('pgaPitch', 'valPgaPitch', v => v.toFixed(2));
+  bindRange('pgaVol', 'valPgaVol', v => `${Math.round(v)}%`);
+  bindRange('pgaStart', 'valPgaStart', v => `${Math.round(v)}%`);
+  bindRange('pgaLen', 'valPgaLen', v => `${Math.round(v)}%`);
+
+  bindRange('tempoSlider', 'valTempo', v => `${v.toFixed(2)}x`);
+
+  bindRange('cutoffSlider', 'valCutoff', v => `${Math.round(v)} Гц`, v => {
+    if (filterNode) filterNode.frequency.setTargetAtTime(v, audioCtx.currentTime, 0.015);
+  });
+  bindRange('resSlider', 'valRes', v => v.toFixed(1), v => {
+    if (filterNode) filterNode.Q.setTargetAtTime(v, audioCtx.currentTime, 0.015);
+  });
+  bindRange('masterSlider', 'valMaster', v => `${Math.round(v)}%`, v => {
+    if (masterGain) masterGain.gain.setTargetAtTime(v / 100, audioCtx.currentTime, 0.015);
+  });
+  bindRange('echoSlider', 'valEcho', v => `${Math.round(v)}%`, v => {
+    if (delayWet) delayWet.gain.setTargetAtTime(v / 100, audioCtx.currentTime, 0.015);
+  });
+  bindRange('reverbSlider', 'valReverb', v => `${Math.round(v)}%`, v => {
+    if (reverbWet) reverbWet.gain.setTargetAtTime(v / 100, audioCtx.currentTime, 0.015);
+  });
+
+  // Microphone Recording & File Loading
+  function setupRecorder(type, recBtnId, fileBtnId, fileInputId, statusId) {
+    const recBtn = document.getElementById(recBtnId);
+    const fileBtn = document.getElementById(fileBtnId);
+    const fileInput = document.getElementById(fileInputId);
+    const statusEl = document.getElementById(statusId);
+
+    let mediaRecorder = null;
+    let chunks = [];
+
+    recBtn.addEventListener('click', async () => {
+      ensureAudio();
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) chunks.push(e.data);
+        };
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          recBtn.classList.remove('recording');
+          recBtn.textContent = '🎙 Записать';
+          const blob = new Blob(chunks, { type: 'audio/webm' });
+          const arrBuf = await blob.arrayBuffer();
+          buffers[type] = await audioCtx.decodeAudioData(arrBuf);
+          statusEl.textContent = `Записано с микрофона (${buffers[type].duration.toFixed(2)} с)`;
+        };
+        mediaRecorder.start();
+        recBtn.classList.add('recording');
+        recBtn.textContent = '⏹ Стоп';
+        statusEl.textContent = 'Идёт запись...';
+      } catch (err) {
+        statusEl.textContent = 'Ошибка доступа к микрофону';
+      }
+    });
+
+    fileBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      ensureAudio();
+      try {
+        const arrBuf = await file.arrayBuffer();
+        buffers[type] = await audioCtx.decodeAudioData(arrBuf);
+        statusEl.textContent = `Файл: ${file.name} (${buffers[type].duration.toFixed(2)} с)`;
+      } catch (err) {
+        statusEl.textContent = 'Не удалось декодировать аудиофайл';
+      }
+      fileInput.value = '';
+    });
+  }
+
+  setupRecorder('pok', 'recPokBtn', 'filePokBtn', 'filePokInput', 'statusPok');
+  setupRecorder('pga', 'recPgaBtn', 'filePgaBtn', 'filePgaInput', 'statusPga');
+
+  // Sequencer UI & Seamless Loop
+  const seqGrid = document.getElementById('seqGrid');
+
+  function renderSequence() {
+    seqGrid.innerHTML = '';
+    sequence.forEach((val, idx) => {
+      const tile = document.createElement('div');
+      tile.className = 'step-tile';
+      tile.dataset.val = String(val);
+      tile.dataset.index = String(idx);
+      tile.draggable = true;
+      tile.textContent = val === 1 ? '1' : val === 2 ? '2' : '·';
+
+      tile.addEventListener('click', () => {
+        sequence[idx] = sequence[idx] === 1 ? 2 : sequence[idx] === 2 ? 0 : 1;
+        renderSequence();
+      });
+
+      tile.addEventListener('dragstart', (e) => {
+        dragSrcIndex = idx;
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      tile.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        tile.classList.add('drag-over');
+      });
+      tile.addEventListener('dragleave', () => {
+        tile.classList.remove('drag-over');
+      });
+      tile.addEventListener('drop', (e) => {
+        e.preventDefault();
+        tile.classList.remove('drag-over');
+        if (dragSrcIndex !== null && dragSrcIndex !== idx) {
+          const moved = sequence.splice(dragSrcIndex, 1)[0];
+          sequence.splice(idx, 0, moved);
+          renderSequence();
+        }
+      });
+
+      seqGrid.appendChild(tile);
+    });
+  }
+
+  function highlightStep(idx) {
+    const tiles = seqGrid.querySelectorAll('.step-tile');
+    tiles.forEach((t, i) => {
+      t.classList.toggle('playing', i === idx);
+    });
+  }
+
+  function runSequencerTick() {
+    if (!isAutoPlaying) return;
+
+    if (sequence.length === 0) {
+      stepTimeout = setTimeout(runSequencerTick, 250);
+      return;
+    }
+
+    if (currentStep >= sequence.length) {
+      currentStep = 0;
+    }
+
+    const stepVal = sequence[currentStep];
+    highlightStep(currentStep);
+
+    if (stepVal === 1) {
+      triggerSound('pok');
+    } else if (stepVal === 2) {
+      triggerSound('pga');
+    }
+
+    currentStep = (currentStep + 1) % sequence.length;
+
+    const tempo = parseFloat(document.getElementById('tempoSlider').value);
+    const stepIntervalMs = Math.max(80, Math.round(360 / tempo));
+    stepTimeout = setTimeout(runSequencerTick, stepIntervalMs);
+  }
+
+  const autoToggleBtn = document.getElementById('autoToggleBtn');
+  autoToggleBtn.addEventListener('click', () => {
+    ensureAudio();
+    isAutoPlaying = !isAutoPlaying;
+    if (isAutoPlaying) {
+      autoToggleBtn.textContent = 'Авто-режим: ON';
+      autoToggleBtn.classList.add('on');
+      currentStep = 0;
+      clearTimeout(stepTimeout);
+      runSequencerTick();
+    } else {
+      autoToggleBtn.textContent = 'Авто-режим: OFF';
+      autoToggleBtn.classList.remove('on');
+      clearTimeout(stepTimeout);
+      highlightStep(-1);
+    }
+  });
+
+  document.getElementById('addStep1').addEventListener('click', () => {
+    sequence.push(1);
+    renderSequence();
+  });
+  document.getElementById('addStep2').addEventListener('click', () => {
+    sequence.push(2);
+    renderSequence();
+  });
+  document.getElementById('addStep0').addEventListener('click', () => {
+    sequence.push(0);
+    renderSequence();
+  });
+  document.getElementById('delStep').addEventListener('click', () => {
+    if (sequence.length > 1) {
+      sequence.pop();
+      if (currentStep >= sequence.length) currentStep = 0;
+      renderSequence();
+    }
+  });
+  document.getElementById('resetSeq').addEventListener('click', () => {
+    sequence = [1, 1, 2, 0, 1, 2, 1, 0];
+    currentStep = 0;
+    renderSequence();
+  });
+
+  document.getElementById('resetAllBtn').addEventListener('click', () => {
+    buffers.pok = null;
+    buffers.pga = null;
+    document.getElementById('statusPok').textContent = 'Звук по умолчанию (синтез)';
+    document.getElementById('statusPga').textContent = 'Звук по умолчанию (синтез)';
+
+    const defaults = {
+      fmAlgo: '0',
+      fmDepth: 0,
+      fmFreq: 350,
+      fmModDecay: 0.28,
+      fmAttack: 0.01,
+      fmRelease: 0.25,
+      pokPitch: 1,
+      pokVol: 85,
+      pokStart: 0,
+      pokLen: 100,
+      pgaPitch: 1,
+      pgaVol: 85,
+      pgaStart: 0,
+      pgaLen: 100,
+      tempoSlider: 1,
+      cutoffSlider: 8000,
+      resSlider: 1.0,
+      masterSlider: 30,
+      echoSlider: 8,
+      reverbSlider: 8
+    };
+
+    Object.entries(defaults).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      el.value = val;
+      el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input'));
+    });
+
+    sequence = [1, 1, 2, 0, 1, 2, 1, 0];
+    currentStep = 0;
+    renderSequence();
+  });
+
+  renderSequence();
+})();
+</script>
+</body>
+</html>
